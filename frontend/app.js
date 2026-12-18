@@ -62,44 +62,41 @@ function displayJobs(jobs) {
 
     const location = document.createElement("p");
     location.textContent =
-      [
-        job.workplace_address?.municipality,
-        job.workplace_address?.region,
-      ].filter(Boolean).join(", ") || "Plats saknas";
+      [job.workplace_address?.municipality, job.workplace_address?.region]
+        .filter(Boolean)
+        .join(", ") || "Plats saknas";
 
-   
-const employment = document.createElement("p");
-employment.textContent = job.employment_type?.label || "";
+    const employment = document.createElement("p");
+    employment.textContent = job.employment_type?.label || "";
 
-const workingHours = document.createElement("p");
-workingHours.textContent = job.working_hours_type?.label
-  ? `Arbetstid: ${job.working_hours_type.label}`
-  : "";
+    const workingHours = document.createElement("p");
+    workingHours.textContent = job.working_hours_type?.label
+      ? `Arbetstid: ${job.working_hours_type.label}`
+      : "";
 
-const publicationDate = document.createElement("p");
+    const publicationDate = document.createElement("p");
 
-if (job.publication_date) {
-  const date = new Date(job.publication_date);
+    if (job.publication_date) {
+      const date = new Date(job.publication_date);
 
-  if (!Number.isNaN(date.getTime())) {
-    publicationDate.textContent = `Publicerad: ${date.toLocaleDateString("sv-SE")}`;
-  }
-}
+      if (!Number.isNaN(date.getTime())) {
+        publicationDate.textContent = `Publicerad: ${date.toLocaleDateString("sv-SE")}`;
+      }
+    }
 
-card.append(title, employer, location);
+    card.append(title, employer, location);
 
-if (employment.textContent) {
-  card.appendChild(employment);
-}
+    if (employment.textContent) {
+      card.appendChild(employment);
+    }
 
-if (workingHours.textContent) {
-  card.appendChild(workingHours);
-}
+    if (workingHours.textContent) {
+      card.appendChild(workingHours);
+    }
 
-if (publicationDate.textContent) {
-  card.appendChild(publicationDate);
-}
-
+    if (publicationDate.textContent) {
+      card.appendChild(publicationDate);
+    }
 
     const jobUrl = job.application_details?.url || job.webpage_url;
 
@@ -141,9 +138,8 @@ async function runJobSearch(filters) {
     });
 
     const response = await fetch(
-      `http://localhost:3000/api/jobs?${params}`
+      `https://backend-alpha-ruddy-96.vercel.app/api/jobs?${params}`,
     );
-
     if (!response.ok) {
       throw new Error("Kunde inte hämta jobb.");
     }
@@ -153,12 +149,10 @@ async function runJobSearch(filters) {
     displayJobs(data.hits || []);
 
     console.log("Jobs received from backend:", data);
-
   } catch (error) {
     console.error("Job search error:", error);
 
-    jobsList.textContent =
-      "Det gick inte att hämta jobb. Försök igen senare.";
+    jobsList.textContent = "Det gick inte att hämta jobb. Försök igen senare.";
 
     jobsCount.textContent = "Något gick fel";
   }
