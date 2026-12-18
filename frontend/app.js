@@ -138,7 +138,7 @@ async function runJobSearch(filters) {
     });
 
     const response = await fetch(
-      `https://backend-muktaryy1.vercel.app/api/jobs?${params}`,
+      `https://backend-muktaryy.vercel.app/api/jobs?${params}`,
     );
 
     if (!response.ok) {
