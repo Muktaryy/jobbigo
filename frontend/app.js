@@ -137,9 +137,10 @@ async function runJobSearch(filters) {
       sort: filters.sortBy || "newest",
     });
 
-    const response = await fetch(
-      `https://backend-alpha-ruddy-96.vercel.app/api/jobs?${params}`,
-    );
+   const response = await fetch(
+  `https://backend-muktaryy.vercel.app/api/jobs?${params}`
+);
+
     if (!response.ok) {
       throw new Error("Kunde inte hämta jobb.");
     }
