@@ -37,26 +37,130 @@ const activeFilters = {
   noExperience: false,
 };
 
-// Connect the frontend search to the Jobbigo backend
+// Display job advertisements on the website
+function displayJobs(jobs) {
+  const jobsList = document.getElementById("jobs-list");
+  const jobsCount = document.getElementById("jobs-count");
+
+  jobsList.replaceChildren();
+  jobsCount.textContent = `${jobs.length} jobb visas`;
+
+  if (jobs.length === 0) {
+    jobsList.textContent = "Inga jobb hittades.";
+    return;
+  }
+
+  jobs.forEach((job) => {
+    const card = document.createElement("article");
+    card.className = "job-card";
+
+    const title = document.createElement("h3");
+    title.textContent = job.headline || "Jobbtitel saknas";
+
+    const employer = document.createElement("p");
+    employer.textContent = job.employer?.name || "Arbetsgivare saknas";
+
+    const location = document.createElement("p");
+    location.textContent =
+      [
+        job.workplace_address?.municipality,
+        job.workplace_address?.region,
+      ].filter(Boolean).join(", ") || "Plats saknas";
+
+   
+const employment = document.createElement("p");
+employment.textContent = job.employment_type?.label || "";
+
+const workingHours = document.createElement("p");
+workingHours.textContent = job.working_hours_type?.label
+  ? `Arbetstid: ${job.working_hours_type.label}`
+  : "";
+
+const publicationDate = document.createElement("p");
+
+if (job.publication_date) {
+  const date = new Date(job.publication_date);
+
+  if (!Number.isNaN(date.getTime())) {
+    publicationDate.textContent = `Publicerad: ${date.toLocaleDateString("sv-SE")}`;
+  }
+}
+
+card.append(title, employer, location);
+
+if (employment.textContent) {
+  card.appendChild(employment);
+}
+
+if (workingHours.textContent) {
+  card.appendChild(workingHours);
+}
+
+if (publicationDate.textContent) {
+  card.appendChild(publicationDate);
+}
+
+
+    const jobUrl = job.application_details?.url || job.webpage_url;
+
+    if (jobUrl) {
+      try {
+        const url = new URL(jobUrl);
+
+        if (url.protocol === "https:" || url.protocol === "http:") {
+          const link = document.createElement("a");
+          link.href = url.href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Läs mer och ansök";
+
+          card.appendChild(link);
+        }
+      } catch {
+        // Ignore invalid job links.
+      }
+    }
+
+    jobsList.appendChild(card);
+  });
+}
+
+// Search jobs through the Jobbigo backend
 async function runJobSearch(filters) {
+  const jobsList = document.getElementById("jobs-list");
+  const jobsCount = document.getElementById("jobs-count");
+
+  jobsList.textContent = "Söker efter lediga jobb...";
+  jobsCount.textContent = "Söker...";
+
   try {
     const params = new URLSearchParams({
-      q: filters.job,
-      location: filters.location,
-      sort: filters.sortBy,
+      q: filters.job || "",
+      location: filters.location || "",
+      sort: filters.sortBy || "newest",
     });
 
-    const response = await fetch(`http://localhost:3000/api/jobs?${params}`);
+    const response = await fetch(
+      `http://localhost:3000/api/jobs?${params}`
+    );
 
     if (!response.ok) {
-      throw new Error("Could not fetch jobs.");
+      throw new Error("Kunde inte hämta jobb.");
     }
 
     const data = await response.json();
 
+    displayJobs(data.hits || []);
+
     console.log("Jobs received from backend:", data);
+
   } catch (error) {
     console.error("Job search error:", error);
+
+    jobsList.textContent =
+      "Det gick inte att hämta jobb. Försök igen senare.";
+
+    jobsCount.textContent = "Något gick fel";
   }
 }
 // Update the filter buttons and selected values
@@ -227,3 +331,6 @@ searchForm.addEventListener("submit", (event) => {
 
 // Set initial filter appearance
 updateFilterUI();
+
+// Load jobs when the homepage opens
+runJobSearch(activeFilters);
